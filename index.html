@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subtitle Life — 把日常生活变成字幕</title>
+<style>
+:root{--bg:#0b1020;--panel:#151b33;--panel2:#1c2447;--text:#f2f4ff;--muted:#9aa5c7;--accent:#ffd166;--accent2:#4cc9f0;--ok:#06d6a0;--danger:#ef476f;--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#24306b 0%,var(--bg) 55%);color:var(--text);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;flex-wrap:wrap;gap:12px}
+.logo{font-size:26px;font-weight:800;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.tagline{color:var(--muted);font-size:14px;margin-top:4px}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;padding:0 28px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #2a3468;border-radius:var(--radius);padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+select,button,input,textarea{font:inherit;border-radius:12px;border:1px solid #39468a;background:#0f1530;color:var(--text);padding:10px 14px}
+button{cursor:pointer;font-weight:700;transition:.15s}
+button:hover{transform:translateY(-1px);border-color:var(--accent2)}
+#micBtn{background:var(--accent);color:#231a00;border:none;padding:12px 22px;font-size:16px}
+#micBtn.listening{background:var(--danger);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,71,111,.5)}50%{box-shadow:0 0 0 14px rgba(239,71,111,0)}}
+.stage{background:#05070f;border-radius:14px;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 50% 0%,rgba(76,201,240,.18),transparent 70%)}
+.interim{color:var(--muted);font-size:20px;min-height:28px;position:relative}
+.subtitle{position:relative;text-align:center;margin-top:10px}
+.subtitle .src{font-size:34px;font-weight:800;line-height:1.35;text-shadow:0 2px 12px #000}
+.subtitle .dst{font-size:26px;color:var(--accent);font-weight:700;line-height:1.4;margin-top:8px;text-shadow:0 2px 12px #000}
+.word{cursor:pointer;border-radius:6px;padding:0 2px}
+.word:hover{background:rgba(255,209,102,.35)}
+.hint{color:var(--muted);font-size:13px;margin-top:12px}
+textarea{width:100%;min-height:70px;resize:vertical;margin-top:14px}
+h2{font-size:18px;margin-bottom:14px}
+h2 .badge{background:var(--accent2);color:#04202e;font-size:12px;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+#lookup{min-height:90px;color:var(--muted);line-height:1.6}
+#lookup b{color:var(--text);font-size:20px}
+.flash{perspective:800px;margin-top:6px}
+.flash-inner{position:relative;min-height:150px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:#0f1530;border:1px solid #39468a;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;gap:8px}
+.face.back{transform:rotateY(180deg)}
+.face .big{font-size:28px;font-weight:800}
+.face .small{color:var(--muted)}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row button{flex:1}
+#history{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.hist-item{background:#0f1530;border:1px solid #2a3468;border-radius:12px;padding:10px 14px}
+.hist-item .s{font-weight:700}
+.hist-item .d{color:var(--accent);font-size:14px;margin-top:2px}
+.hist-item .t{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+footer{text-align:center;color:var(--muted);padding:0 20px 26px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Subtitle <span>Life</span></div>
+    <div class="tagline">把日常生活变成字幕 · I learned to read from TV subtitles — now life itself gets subtitles.</div>
+  </div>
+  <div class="controls" style="margin:0">
+    <label>我说 <select id="srcLang">
+      <option value="zh-CN">中文</option><option value="en-US">English</option>
+      <option value="ja-JP">日本語</option><option value="ko-KR">한국어</option>
+    </select></label>
+    <span>→</span>
+    <label>字幕 <select id="dstLang">
+      <option value="en">English</option><option value="zh">中文</option>
+      <option value="ja">日本語</option><option value="ko">한국어</option>
+    </select></label>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="controls">
+      <button id="micBtn">🎙 开始说话</button>
+      <button id="demoBtn">▶ 演示模式</button>
+      <button id="clearBtn">清空</button>
+      <span id="status" class="hint" style="margin:0"></span>
+    </div>
+    <div class="stage">
+      <div class="interim" id="interim"></div>
+      <div class="subtitle">
+        <div class="src" id="subSrc">对着麦克风说话，字幕会出现在这里</div>
+        <div class="dst" id="subDst">Speak, and bilingual subtitles appear here. Click any word to look it up.</div>
+      </div>
+    </div>
+    <textarea id="textInput" placeholder="没有麦克风？粘贴一句话，点「生成字幕」也可以演示。"></textarea>
+    <div class="row"><button id="textBtn">生成字幕</button></div>
+    <p class="hint">提示：语音识别用浏览器 Web Speech API（Chrome 效果最好）；翻译走免费 MyMemory 接口，断网时自动用内置词典兜底。点字幕里的任意词可查义并收藏成复习卡。</p>
+  </section>
+
+  <aside style="display:flex;flex-direction:column;gap:20px">
+    <section class="card">
+      <h2>点词查义</h2>
+      <div id="lookup">点一下字幕里的词，这里显示释义。</div>
+      <div class="row"><button id="saveWordBtn" disabled>＋ 收藏为复习卡</button></div>
+    </section>
+
+    <section class="card">
+      <h2>复习卡 <span class="badge" id="cardCount">0</span></h2>
+      <div class="flash" id="flash">
+        <div class="flash-inner">
+          <div class="face front"><div class="big" id="cardFront">还没有卡片</div><div class="small">收藏生词后在这里复习，点卡片翻面</div></div>
+          <div class="face back"><div class="big" id="cardBack">—</div><div class="small" id="cardExample"></div></div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="knowBtn">😀 认识</button>
+        <button id="dontKnowBtn">🤔 不认识</button>
+        <button id="nextCardBtn">下一张 →</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>字幕历史</h2>
+      <div id="history"><div class="empty">说过的话会留在这里</div></div>
+    </section>
+  </aside>
+</main>
+<footer>Subtitle Life · AWS Amplify Your Ideas Hackathon · Daily Life Enhancement · 运行成本：免费层 $0</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const LANG_CODE={'zh-CN':'zh','en-US':'en','ja-JP':'ja','ko-KR':'ko'};
+const FALLBACK={hello:'你好',thank:'谢谢',morning:'早上',water:'水',friend:'朋友',learn:'学习',subtitle:'字幕',life:'生活',today:'今天',good:'好',你好:'hello',谢谢:'thank you',学习:'learn',字幕:'subtitle',生活:'life',朋友:'friend',早上:'morning',今天:'today'};
+let history=[],cards=JSON.parse(localStorage.getItem('sl_cards')||'[]'),cardIdx=0,currentWord=null;
+
+function saveCards(){localStorage.setItem('sl_cards',JSON.stringify(cards));$('cardCount').textContent=cards.length;renderCard();}
+function renderCard(){
+  if(!cards.length){$('cardFront').textContent='还没有卡片';$('cardBack').textContent='—';$('cardExample').textContent='';return;}
+  const c=cards[cardIdx%cards.length];
+  $('cardFront').textContent=c.word;$('cardBack').textContent=c.meaning;$('cardExample').textContent=c.example||'';
+  $('flash').classList.remove('flipped');
+}
+$('flash').onclick=()=>$('flash').classList.toggle('flipped');
+$('nextCardBtn').onclick=()=>{cardIdx++;renderCard();};
+$('knowBtn').onclick=()=>{if(cards.length){cards[cardIdx%cards.length].known=(cards[cardIdx%cards.length].known||0)+1;saveCards();cardIdx++;renderCard();}};
+$('dontKnowBtn').onclick=()=>{if(cards.length){cards[cardIdx%cards.length].known=0;saveCards();$('flash').classList.add('flipped');}};
+
+async function translate(text,src,dst){
+  if(src===dst)return text;
+  try{
+    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${dst}`);
+    const j=await r.json();
+    const t=j&&j.responseData&&j.responseData.translatedText;
+    if(t&&!/INVALID|QUERY LENGTH/i.test(t))return t;
+  }catch(e){}
+  return text.split(/\s+/).map(w=>FALLBACK[w.toLowerCase()]||w).join(' ');
+}
+
+function renderSubtitle(srcText,dstText){
+  const srcEl=$('subSrc');srcEl.innerHTML='';
+  const tokens=/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(srcText)&&!/\s/.test(srcText.trim())
+    ? srcText.split('') : srcText.split(/(\s+)/);
+  tokens.forEach(tok=>{
+    if(!tok.trim()){srcEl.appendChild(document.createTextNode(tok));return;}
+    const s=document.createElement('span');s.className='word';s.textContent=tok;
+    s.onclick=()=>lookup(tok.replace(/[^\p{L}\p{N}'-]/gu,''),srcText);
+    srcEl.appendChild(s);
+  });
+  $('subDst').textContent=dstText;
+}
+
+async function showSubtitle(text){
+  const src=LANG_CODE[$('srcLang').value],dst=$('dstLang').value;
+  renderSubtitle(text,'翻译中…');
+  const dstText=await translate(text,src,dst);
+  renderSubtitle(text,dstText);
+  history.unshift({src:text,dst:dstText,time:new Date().toLocaleTimeString()});
+  $('history').innerHTML=history.map(h=>`<div class="hist-item"><div class="s">${h.src}</div><div class="d">${h.dst}</div><div class="t">${h.time}</div></div>`).join('');
+}
+
+async function lookup(word,example){
+  if(!word)return;
+  $('lookup').innerHTML='查询中…';$('saveWordBtn').disabled=true;
+  let meaning='';
+  if(/^[a-zA-Z'-]+$/.test(word)){
+    try{
+      const r=await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`);
+      const j=await r.json();
+      const m=j&&j[0]&&j[0].meanings&&j[0].meanings[0];
+      if(m)meaning=`(${m.partOfSpeech}) ${m.definitions[0].definition}`;
+    }catch(e){}
+  }
+  if(!meaning)meaning=await translate(word,LANG_CODE[$('srcLang').value],$('dstLang').value);
+  currentWord={word,meaning,example};
+  $('lookup').innerHTML=`<b>${word}</b><br>${meaning}<br><span style="color:var(--muted)">例句：${example}</span>`;
+  $('saveWordBtn').disabled=false;
+}
+$('saveWordBtn').onclick=()=>{
+  if(!currentWord)return;
+  if(!cards.some(c=>c.word===currentWord.word))cards.push({...currentWord,known:0});
+  saveCards();$('saveWordBtn').textContent='✓ 已收藏';setTimeout(()=>$('saveWordBtn').textContent='＋ 收藏为复习卡',1500);
+};
+
+// Speech recognition
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+$('micBtn').onclick=()=>{
+  if(!SR){$('status').textContent='当前浏览器不支持语音识别，请用 Chrome，或用演示模式/粘贴文本。';return;}
+  if(listening){rec.stop();return;}
+  rec=new SR();rec.lang=$('srcLang').value;rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{
+    let interim='';
+    for(const r of e.results){
+      if(r.isFinal)showSubtitle(r[0].transcript.trim());
+      else interim+=r[0].transcript;
+    }
+    $('interim').textContent=interim;
+  };
+  rec.onend=()=>{listening=false;$('micBtn').classList.remove('listening');$('micBtn').textContent='🎙 开始说话';$('interim').textContent='';};
+  rec.onerror=e=>{$('status').textContent='识别出错：'+e.error;};
+  rec.start();listening=true;
+  $('micBtn').classList.add('listening');$('micBtn').textContent='⏹ 停止';$('status').textContent='正在听…';
+};
+
+const DEMO={
+ 'zh-CN':['早上好，今天我们一起学英语。','我小时候是靠电视字幕认字的。','把日常生活变成字幕，学习就自然发生了。'],
+ 'en-US':['Good morning, let us learn together today.','I learned to read from TV subtitles as a child.','Turn daily life into subtitles, and learning happens naturally.'],
+ 'ja-JP':['おはようございます。今日も一緒に勉強しましょう。','子供の頃、テレビの字幕で文字を覚えました。'],
+ 'ko-KR':['좋은 아침입니다. 오늘도 함께 공부해요.','어릴 때 TV 자막으로 글자를 배웠어요.']
+};
+let demoTimer=null;
+$('demoBtn').onclick=()=>{
+  if(demoTimer){clearInterval(demoTimer);demoTimer=null;$('demoBtn').textContent='▶ 演示模式';return;}
+  const lines=DEMO[$('srcLang').value];let i=0;
+  showSubtitle(lines[i++%lines.length]);
+  $('demoBtn').textContent='⏹ 停止演示';
+  demoTimer=setInterval(()=>showSubtitle(lines[i++%lines.length]),3500);
+};
+$('textBtn').onclick=()=>{const t=$('textInput').value.trim();if(t)showSubtitle(t);};
+$('clearBtn').onclick=()=>{history=[];$('history').innerHTML='<div class="empty">说过的话会留在这里</div>';};
+saveCards();
+</script>
+</body>
+</html>
