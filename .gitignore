@@ -1,0 +1,4 @@
+# Amplify build output (per AWS Amplify skill / docs: don't commit .amplify/)
+.amplify/
+.secrets/
+amplify.local.json
