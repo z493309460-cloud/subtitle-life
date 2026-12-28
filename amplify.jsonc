@@ -1,0 +1,10 @@
+{
+  // Subtitle Life — static site, no build step.
+  // Build settings committed to the repo per the AWS Amplify skill
+  // (aws-amplify v3, core-app reference). No env vars or secrets here.
+  "name": "subtitle-life",
+  "deploy": {
+    "build": "echo \"Static site - no build\"",
+    "output_directory": "."
+  }
+}
