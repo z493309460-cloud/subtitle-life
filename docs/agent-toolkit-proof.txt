@@ -1,0 +1,92 @@
+AWS Agent Toolkit — Amplify skill install proof
+Date: 2026-12-27 (Asia/Shanghai)
+App: Subtitle Life (https://subtitle-life.amplify.app/)
+Repo: https://github.com/z493309460-cloud/subtitle-life
+
+1) AWS CLI installed from the official AWS distribution:
+   $ curl -o awscliv2.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+   $ ./aws/install -i ~/.local/aws-cli -b ~/.local/bin
+   $ aws --version
+   aws-cli/2.44.8 Python/3.14.10 Linux/7.0.0-58-generic exe/x86_64.ubuntu.24
+
+2) Official Agent Toolkit command attempted (per AWS Amplify docs,
+   https://docs.aws.amazon.com/amplify/latest/userguide/deploy-with-ai-agents.html):
+   $ aws agent-toolkit add-skill --skill-name aws-amplify
+   aws: [ERROR]: An error occurred (ParamValidation): No supported AI coding agents found.
+   After creating a Claude Code skills directory (~/.claude/skills), retry failed on
+   this sandbox's egress proxy:
+   aws: [ERROR]: Failed to connect to proxy URL: "http://***:***@hatch-egress-proxy:3128"
+   (The same endpoint https://agent-toolkit.us-east-1.api.aws/skills/aws-amplify/latest
+   returns HTTP 200 via curl through the proxy; the AWS CLI's HTTP client could not
+   use the proxy in this environment.)
+
+3) Skill installed via the official alternative documented on AWS Builder Center
+   (npx skills add aws/agent-toolkit-for-aws/skills --skill aws-amplify):
+
+███████╗██╗  ██╗██╗██╗     ██╗     ███████╗
+██╔════╝██║ ██╔╝██║██║     ██║     ██╔════╝
+███████╗█████╔╝ ██║██║     ██║     ███████╗
+╚════██║██╔═██╗ ██║██║     ██║     ╚════██║
+███████║██║  ██╗██║███████╗███████╗███████║
+╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚══════╝
+
+┌   skills
+│
+│  Tip: use the --yes (-y) and --global (-g) flags to install without prompts.
+│
+◇  Source: https://github.com/aws/agent-toolkit-for-aws.git (skills)
+│
+│
+│
+●  Selected 1 skill: aws-amplify
+│
+│
+●  Installing to: Claude Code, Amp, Cline, Codex, Cursor +45 more
+│
+◇  Installation Summary
+│    ~/workspace/money/aws-hackathon/app/.agents/skills
+│      aws-amplify
+│
+│    universal (49): Amp, Antigravity CLI, Autohand Code CLI +46 more
+│    symlink: Claude Code
+│
+◇  Security Risk Assessments
+│                 Gen        Socket      Snyk
+│    aws-amplify  Critical   0 alerts    High
+│
+│    Review before installing:
+│
+│    aws-amplify
+│      Gen Agent Trust Hub · Critical
+│        COMMAND EXECUTION, CREDENTIALS UNSAFE, PROMPT INJECTION
+│        This skill is for managing AWS Amplify Gen 3 and Gen 2 applications. It
+│        includes configurations and procedures for deploying web apps, managing
+│        backends with PostgreSQL, and handling user authentication. It contains some
+│        security considerations regarding command execution and data handling, but
+│        these are consistent with its intended administrative purpose.
+│      Snyk · High
+│        Risk: HIGH · 4 issues
+│      https://skills.sh/aws/agent-toolkit-for-aws/aws-amplify
+│
+◇  Installation complete
+│
+◆  Installed 1 skill
+│    ~/workspace/money/aws-hackathon/app/.agents/skills
+│      ✓ aws-amplify
+│        universal (49): Amp, Antigravity CLI, Autohand Code CLI +46 more
+│        symlinked: Claude Code
+│
+└  Done! Review skills before use; they run with full agent permissions.
+
+
+Installed skill: aws-amplify v3 (metadata version "3" in SKILL.md),
+at app/.agents/skills/aws-amplify/ (SKILL.md + references/).
+
+4) Improvement made after reading the skill (2026-12-27):
+   - Added amplify.jsonc committing the app's build settings to the repo, as the
+     skill's core-app reference prescribes ("amplify.jsonc holds build settings...
+     never env vars"), mirroring the existing console Git deploy
+     (static site, no build step, output directory ".").
+   - Added .gitignore entry for .amplify/ build output, per the skill/docs.
+   - Added meta description + Open Graph tags to index.html so the shared
+     Amplify URL renders a proper preview.
