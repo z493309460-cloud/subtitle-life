@@ -201,7 +201,7 @@ async function translate(text,src,dst){
     const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${dst}`);
     const j=await r.json();
     const t=j&&j.responseData&&j.responseData.translatedText;
-    if(t&&!/INVALID|QUERY LENGTH/i.test(t))return t;
+    if(t&&!/INVALID|QUERY LENGTH|MYMEMORY WARNING|YOU USED ALL AVAILABLE/i.test(t))return t;
   }catch(e){}
   return text.split(/\s+/).map(w=>FALLBACK[w.toLowerCase()]||w).join(' ');
 }
@@ -233,6 +233,7 @@ function renderSubtitle(srcText,dstText){
   else renderLine($('subDst'),dstText,dst,src,dstText);
 }
 
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function showSubtitle(text){
   const src=LANG_CODE[$('srcLang').value],dst=$('dstLang').value;
   hasSubtitle=true;
@@ -240,7 +241,7 @@ async function showSubtitle(text){
   const dstText=await translate(text,src,dst);
   renderSubtitle(text,dstText);
   history.unshift({src:text,dst:dstText,time:new Date().toLocaleTimeString()});
-  $('history').innerHTML=history.map(h=>`<div class="hist-item"><div class="s">${h.src}</div><div class="d">${h.dst}</div><div class="t">${h.time}</div></div>`).join('');
+  $('history').innerHTML=history.map(h=>`<div class="hist-item"><div class="s">${esc(h.src)}</div><div class="d">${esc(h.dst)}</div><div class="t">${esc(h.time)}</div></div>`).join('');
 }
 
 async function lookup(word,example,fromLang,toLang){
@@ -257,7 +258,7 @@ async function lookup(word,example,fromLang,toLang){
   }
   if(!meaning)meaning=await translate(word,fromLang||LANG_CODE[$('srcLang').value],toLang||$('dstLang').value);
   currentWord={word,meaning,example};
-  $('lookup').innerHTML=`<b>${word}</b><br>${meaning}<br><span style="color:var(--muted)">${t('example')}${example}</span>`;
+  $('lookup').innerHTML=`<b>${esc(word)}</b><br>${esc(meaning)}<br><span style="color:var(--muted)">${esc(t('example'))}${esc(example)}</span>`;
   $('saveWordBtn').disabled=false;
 }
 $('saveWordBtn').onclick=()=>{
@@ -298,12 +299,15 @@ let demoTimer=null;
 $('demoBtn').onclick=()=>{
   if(demoTimer){clearInterval(demoTimer);demoTimer=null;$('demoBtn').textContent=t('demoStart');return;}
   const lines=DEMO[$('srcLang').value];let i=0;
-  showSubtitle(lines[i++%lines.length]);
+  showSubtitle(lines[i++]);
   $('demoBtn').textContent=t('demoStop');
-  demoTimer=setInterval(()=>showSubtitle(lines[i++%lines.length]),3500);
+  demoTimer=setInterval(()=>{
+    if(i>=lines.length){clearInterval(demoTimer);demoTimer=null;$('demoBtn').textContent=t('demoStart');return;}
+    showSubtitle(lines[i++]);
+  },3500);
 };
 $('textBtn').onclick=()=>{const t=$('textInput').value.trim();if(t)showSubtitle(t);};
-$('clearBtn').onclick=()=>{history=[];$('history').innerHTML='<div class="empty">'+t('historyEmpty')+'</div>';};
+$('clearBtn').onclick=()=>{history=[];hasSubtitle=false;$('subSrc').textContent=t('subSrcPh');$('subDst').textContent=t('subDstPh');$('interim').textContent='';$('history').innerHTML='<div class="empty">'+esc(t('historyEmpty'))+'</div>';};
 applyUI();
 saveCards();
 </script>
