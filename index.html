@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Subtitle Life — 把日常生活变成字幕</title>
+<title>Subtitle Life — Turn Daily Life into Subtitles</title>
 <meta name="description" content="Subtitle Life turns everyday conversation into live bilingual subtitles in Chinese, English, Japanese, and Korean. Tap a word to look it up and save it to review cards. Built for the AWS Amplify Your Ideas Competition, hosted on AWS Amplify.">
 <meta property="og:title" content="Subtitle Life — Turn Daily Life into Subtitles">
 <meta property="og:description" content="Live bilingual subtitles for everyday conversation (中/EN/日/韩), tap-to-look-up words, and review cards. Hosted on AWS Amplify.">
@@ -63,80 +63,129 @@ footer{text-align:center;color:var(--muted);padding:0 20px 26px;font-size:13px}
 <header>
   <div>
     <div class="logo">Subtitle <span>Life</span></div>
-    <div class="tagline">把日常生活变成字幕 · I learned to read from TV subtitles — now life itself gets subtitles.</div>
+    <div class="tagline" id="tagline">I learned to read from TV subtitles — now life itself gets subtitles.</div>
   </div>
   <div class="controls" style="margin:0">
-    <label>我说 <select id="srcLang">
+    <label><span id="srcLabel">I speak</span> <select id="srcLang">
       <option value="zh-CN">中文</option><option value="en-US">English</option>
       <option value="ja-JP">日本語</option><option value="ko-KR">한국어</option>
     </select></label>
     <span>→</span>
-    <label>字幕 <select id="dstLang">
+    <label><span id="dstLabel">Subtitles</span> <select id="dstLang">
       <option value="en">English</option><option value="zh">中文</option>
       <option value="ja">日本語</option><option value="ko">한국어</option>
     </select></label>
+    <button id="uiLangBtn" type="button" title="Switch UI language / 切换界面语言">中文</button>
   </div>
 </header>
 
 <main>
   <section class="card">
     <div class="controls">
-      <button id="micBtn">🎙 开始说话</button>
-      <button id="demoBtn">▶ 演示模式</button>
-      <button id="clearBtn">清空</button>
+      <button id="micBtn">🎙 Start speaking</button>
+      <button id="demoBtn">▶ Demo mode</button>
+      <button id="clearBtn">Clear</button>
       <span id="status" class="hint" style="margin:0"></span>
     </div>
     <div class="stage">
       <div class="interim" id="interim"></div>
       <div class="subtitle">
-        <div class="src" id="subSrc">对着麦克风说话，字幕会出现在这里</div>
+        <div class="src" id="subSrc">Speak into the microphone, subtitles appear here</div>
         <div class="dst" id="subDst">Speak, and bilingual subtitles appear here. Click any word to look it up.</div>
       </div>
     </div>
-    <textarea id="textInput" placeholder="没有麦克风？粘贴一句话，点「生成字幕」也可以演示。"></textarea>
-    <div class="row"><button id="textBtn">生成字幕</button></div>
-    <p class="hint">提示：语音识别用浏览器 Web Speech API（Chrome 效果最好）；翻译走免费 MyMemory 接口，断网时自动用内置词典兜底。点字幕里的任意词可查义并收藏成复习卡。</p>
+    <textarea id="textInput" placeholder="No microphone? Paste a sentence and tap “Make subtitles”."></textarea>
+    <div class="row"><button id="textBtn">Make subtitles</button></div>
+    <p class="hint" id="techHint">Tip: speech recognition uses the browser Web Speech API (best in Chrome); translation uses the free MyMemory API with a built-in dictionary fallback offline. Tap any word in either subtitle line to look it up and save it as a review card.</p>
   </section>
 
   <aside style="display:flex;flex-direction:column;gap:20px">
     <section class="card">
-      <h2>点词查义</h2>
-      <div id="lookup">点一下字幕里的词，这里显示释义。</div>
-      <div class="row"><button id="saveWordBtn" disabled>＋ 收藏为复习卡</button></div>
+      <h2 id="lookupTitle">Tap a word</h2>
+      <div id="lookup">Tap a word in the subtitles and its meaning shows here.</div>
+      <div class="row"><button id="saveWordBtn" disabled>＋ Save as review card</button></div>
     </section>
 
     <section class="card">
-      <h2>复习卡 <span class="badge" id="cardCount">0</span></h2>
+      <h2><span id="cardsTitle">Review cards</span> <span class="badge" id="cardCount">0</span></h2>
       <div class="flash" id="flash">
         <div class="flash-inner">
-          <div class="face front"><div class="big" id="cardFront">还没有卡片</div><div class="small">收藏生词后在这里复习，点卡片翻面</div></div>
+          <div class="face front"><div class="big" id="cardFront">No cards yet</div><div class="small" id="cardHint">Save new words to review them here. Tap the card to flip it.</div></div>
           <div class="face back"><div class="big" id="cardBack">—</div><div class="small" id="cardExample"></div></div>
         </div>
       </div>
       <div class="row">
-        <button id="knowBtn">😀 认识</button>
-        <button id="dontKnowBtn">🤔 不认识</button>
-        <button id="nextCardBtn">下一张 →</button>
+        <button id="knowBtn">😀 Know it</button>
+        <button id="dontKnowBtn">🤔 Don’t know</button>
+        <button id="nextCardBtn">Next card →</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>字幕历史</h2>
-      <div id="history"><div class="empty">说过的话会留在这里</div></div>
+      <h2 id="historyTitle">Subtitle history</h2>
+      <div id="history"><div class="empty">What you say will stay here</div></div>
     </section>
   </aside>
 </main>
-<footer>Subtitle Life · AWS Amplify Your Ideas Hackathon · Daily Life Enhancement · 运行成本：免费层 $0</footer>
+<footer id="footer">Subtitle Life · AWS Amplify Your Ideas Hackathon · Daily Life Enhancement · Running cost: $0 on the free tier</footer>
 
 <script>
 const $=id=>document.getElementById(id);
 const LANG_CODE={'zh-CN':'zh','en-US':'en','ja-JP':'ja','ko-KR':'ko'};
 const FALLBACK={hello:'你好',thank:'谢谢',morning:'早上',water:'水',friend:'朋友',learn:'学习',subtitle:'字幕',life:'生活',today:'今天',good:'好',你好:'hello',谢谢:'thank you',学习:'learn',字幕:'subtitle',生活:'life',朋友:'friend',早上:'morning',今天:'today'};
-let history=[],cards=JSON.parse(localStorage.getItem('sl_cards')||'[]'),cardIdx=0,currentWord=null;
+let history=[],cards=JSON.parse(localStorage.getItem('sl_cards')||'[]'),cardIdx=0,currentWord=null,hasSubtitle=false;
+const I18N={
+ en:{tagline:'I learned to read from TV subtitles \u2014 now life itself gets subtitles.',srcLabel:'I speak',dstLabel:'Subtitles',
+  micStart:'\u{1F399} Start speaking',micStop:'\u23F9 Stop',demoStart:'\u25B6 Demo mode',demoStop:'\u23F9 Stop demo',clear:'Clear',
+  subSrcPh:'Speak into the microphone, subtitles appear here',subDstPh:'Speak, and bilingual subtitles appear here. Click any word to look it up.',
+  textPh:'No microphone? Paste a sentence and tap \u201cMake subtitles\u201d.',textBtn:'Make subtitles',
+  techHint:'Tip: speech recognition uses the browser Web Speech API (best in Chrome); translation uses the free MyMemory API with a built-in dictionary fallback offline. Tap any word in either subtitle line to look it up and save it as a review card.',
+  lookupTitle:'Tap a word',lookupPh:'Tap a word in the subtitles and its meaning shows here.',saveWord:'\uFF0B Save as review card',saved:'\u2713 Saved',
+  cardsTitle:'Review cards',noCards:'No cards yet',cardHint:'Save new words to review them here. Tap the card to flip it.',
+  know:'\u{1F600} Know it',dontKnow:'\u{1F914} Don\u2019t know',nextCard:'Next card \u2192',historyTitle:'Subtitle history',
+  historyEmpty:'What you say will stay here',footer:'Subtitle Life \u00B7 AWS Amplify Your Ideas Hackathon \u00B7 Daily Life Enhancement \u00B7 Running cost: $0 on the free tier',
+  translating:'Translating\u2026',lookingUp:'Looking up\u2026',example:'Example: ',
+  noSR:'This browser does not support speech recognition. Please use Chrome, or try demo mode / paste text.',
+  listening:'Listening\u2026',recError:'Recognition error: '},
+ zh:{tagline:'\u628A\u65E5\u5E38\u751F\u6D3B\u53D8\u6210\u5B57\u5E55 \u00B7 I learned to read from TV subtitles \u2014 now life itself gets subtitles.',srcLabel:'\u6211\u8BF4',dstLabel:'\u5B57\u5E55',
+  micStart:'\u{1F399} \u5F00\u59CB\u8BF4\u8BDD',micStop:'\u23F9 \u505C\u6B62',demoStart:'\u25B6 \u6F14\u793A\u6A21\u5F0F',demoStop:'\u23F9 \u505C\u6B62\u6F14\u793A',clear:'\u6E05\u7A7A',
+  subSrcPh:'\u5BF9\u7740\u9EA6\u514B\u98CE\u8BF4\u8BDD\uFF0C\u5B57\u5E55\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC',subDstPh:'Speak, and bilingual subtitles appear here. Click any word to look it up.',
+  textPh:'\u6CA1\u6709\u9EA6\u514B\u98CE\uFF1F\u7C98\u8D34\u4E00\u53E5\u8BDD\uFF0C\u70B9\u300C\u751F\u6210\u5B57\u5E55\u300D\u4E5F\u53EF\u4EE5\u6F14\u793A\u3002',textBtn:'\u751F\u6210\u5B57\u5E55',
+  techHint:'\u63D0\u793A\uFF1A\u8BED\u97F3\u8BC6\u522B\u7528\u6D4F\u89C8\u5668 Web Speech API\uFF08Chrome \u6548\u679C\u6700\u597D\uFF09\uFF1B\u7FFB\u8BD1\u8D70\u514D\u8D39 MyMemory \u63A5\u53E3\uFF0C\u65AD\u7F51\u65F6\u81EA\u52A8\u7528\u5185\u7F6E\u8BCD\u5178\u515C\u5E95\u3002\u70B9\u5B57\u5E55\u4EFB\u610F\u4E00\u884C\u91CC\u7684\u8BCD\u53EF\u67E5\u4E49\u5E76\u6536\u85CF\u6210\u590D\u4E60\u5361\u3002',
+  lookupTitle:'\u70B9\u8BCD\u67E5\u4E49',lookupPh:'\u70B9\u4E00\u4E0B\u5B57\u5E55\u91CC\u7684\u8BCD\uFF0C\u8FD9\u91CC\u663E\u793A\u91CA\u4E49\u3002',saveWord:'\uFF0B \u6536\u85CF\u4E3A\u590D\u4E60\u5361',saved:'\u2713 \u5DF2\u6536\u85CF',
+  cardsTitle:'\u590D\u4E60\u5361',noCards:'\u8FD8\u6CA1\u6709\u5361\u7247',cardHint:'\u6536\u85CF\u751F\u8BCD\u540E\u5728\u8FD9\u91CC\u590D\u4E60\uFF0C\u70B9\u5361\u7247\u7FFB\u9762',
+  know:'\u{1F600} \u8BA4\u8BC6',dontKnow:'\u{1F914} \u4E0D\u8BA4\u8BC6',nextCard:'\u4E0B\u4E00\u5F20 \u2192',historyTitle:'\u5B57\u5E55\u5386\u53F2',
+  historyEmpty:'\u8BF4\u8FC7\u7684\u8BDD\u4F1A\u7559\u5728\u8FD9\u91CC',footer:'Subtitle Life \u00B7 AWS Amplify Your Ideas Hackathon \u00B7 Daily Life Enhancement \u00B7 \u8FD0\u884C\u6210\u672C\uFF1A\u514D\u8D39\u5C42 $0',
+  translating:'\u7FFB\u8BD1\u4E2D\u2026',lookingUp:'\u67E5\u8BE2\u4E2D\u2026',example:'\u4F8B\u53E5\uFF1A',
+  noSR:'\u5F53\u524D\u6D4F\u89C8\u5668\u4E0D\u652F\u6301\u8BED\u97F3\u8BC6\u522B\uFF0C\u8BF7\u7528 Chrome\uFF0C\u6216\u7528\u6F14\u793A\u6A21\u5F0F/\u7C98\u8D34\u6587\u672C\u3002',
+  listening:'\u6B63\u5728\u542C\u2026',recError:'\u8BC6\u522B\u51FA\u9519\uFF1A'}
+};
+let uiLang=localStorage.getItem('sl_ui_lang')==='zh'?'zh':'en';
+const t=k=>I18N[uiLang][k];
+function applyUI(){
+  document.documentElement.lang=uiLang==='zh'?'zh-CN':'en';
+  $('uiLangBtn').textContent=uiLang==='zh'?'EN':'\u4E2D\u6587';
+  $('tagline').textContent=t('tagline');$('srcLabel').textContent=t('srcLabel');$('dstLabel').textContent=t('dstLabel');
+  $('micBtn').textContent=listening?t('micStop'):t('micStart');
+  $('demoBtn').textContent=demoTimer?t('demoStop'):t('demoStart');
+  $('clearBtn').textContent=t('clear');
+  if(!hasSubtitle){$('subSrc').textContent=t('subSrcPh');$('subDst').textContent=t('subDstPh');}
+  $('textInput').placeholder=t('textPh');$('textBtn').textContent=t('textBtn');$('techHint').textContent=t('techHint');
+  $('lookupTitle').textContent=t('lookupTitle');
+  if(!currentWord)$('lookup').textContent=t('lookupPh');
+  $('saveWordBtn').textContent=t('saveWord');
+  $('cardsTitle').textContent=t('cardsTitle');$('cardHint').textContent=t('cardHint');
+  $('knowBtn').textContent=t('know');$('dontKnowBtn').textContent=t('dontKnow');$('nextCardBtn').textContent=t('nextCard');
+  $('historyTitle').textContent=t('historyTitle');
+  if(!history.length)$('history').innerHTML='<div class="empty">'+t('historyEmpty')+'</div>';
+  $('footer').textContent=t('footer');
+  renderCard();
+}
+$('uiLangBtn').onclick=()=>{uiLang=uiLang==='zh'?'en':'zh';localStorage.setItem('sl_ui_lang',uiLang);applyUI();};
 
 function saveCards(){localStorage.setItem('sl_cards',JSON.stringify(cards));$('cardCount').textContent=cards.length;renderCard();}
 function renderCard(){
-  if(!cards.length){$('cardFront').textContent='还没有卡片';$('cardBack').textContent='—';$('cardExample').textContent='';return;}
+  if(!cards.length){$('cardFront').textContent=t('noCards');$('cardBack').textContent='—';$('cardExample').textContent='';return;}
   const c=cards[cardIdx%cards.length];
   $('cardFront').textContent=c.word;$('cardBack').textContent=c.meaning;$('cardExample').textContent=c.example||'';
   $('flash').classList.remove('flipped');
@@ -157,31 +206,46 @@ async function translate(text,src,dst){
   return text.split(/\s+/).map(w=>FALLBACK[w.toLowerCase()]||w).join(' ');
 }
 
-function renderSubtitle(srcText,dstText){
-  const srcEl=$('subSrc');srcEl.innerHTML='';
-  const tokens=/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(srcText)&&!/\s/.test(srcText.trim())
-    ? srcText.split('') : srcText.split(/(\s+)/);
-  tokens.forEach(tok=>{
-    if(!tok.trim()){srcEl.appendChild(document.createTextNode(tok));return;}
-    const s=document.createElement('span');s.className='word';s.textContent=tok;
-    s.onclick=()=>lookup(tok.replace(/[^\p{L}\p{N}'-]/gu,''),srcText);
-    srcEl.appendChild(s);
+function tokenize(text,lang){
+  if(window.Intl&&Intl.Segmenter){
+    try{
+      const seg=new Intl.Segmenter(lang||'en',{granularity:'word'});
+      return [...seg.segment(text)].map(p=>({text:p.segment,word:!!p.isWordLike}));
+    }catch(e){}
+  }
+  const parts=/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(text)&&!/\s/.test(text.trim())
+    ? text.split('') : text.split(/(\s+)/);
+  return parts.filter(p=>p!=='').map(p=>({text:p,word:!!p.trim()}));
+}
+function renderLine(el,text,fromLang,toLang,example){
+  el.innerHTML='';
+  tokenize(text,fromLang).forEach(tok=>{
+    if(!tok.word){el.appendChild(document.createTextNode(tok.text));return;}
+    const s=document.createElement('span');s.className='word';s.textContent=tok.text;
+    s.onclick=()=>lookup(tok.text.replace(/[^\p{L}\p{N}'-]/gu,''),example,fromLang,toLang);
+    el.appendChild(s);
   });
-  $('subDst').textContent=dstText;
+}
+function renderSubtitle(srcText,dstText){
+  const src=LANG_CODE[$('srcLang').value],dst=$('dstLang').value;
+  renderLine($('subSrc'),srcText,src,dst,srcText);
+  if(dstText===t('translating')){$('subDst').textContent=dstText;}
+  else renderLine($('subDst'),dstText,dst,src,dstText);
 }
 
 async function showSubtitle(text){
   const src=LANG_CODE[$('srcLang').value],dst=$('dstLang').value;
-  renderSubtitle(text,'翻译中…');
+  hasSubtitle=true;
+  renderSubtitle(text,t('translating'));
   const dstText=await translate(text,src,dst);
   renderSubtitle(text,dstText);
   history.unshift({src:text,dst:dstText,time:new Date().toLocaleTimeString()});
   $('history').innerHTML=history.map(h=>`<div class="hist-item"><div class="s">${h.src}</div><div class="d">${h.dst}</div><div class="t">${h.time}</div></div>`).join('');
 }
 
-async function lookup(word,example){
+async function lookup(word,example,fromLang,toLang){
   if(!word)return;
-  $('lookup').innerHTML='查询中…';$('saveWordBtn').disabled=true;
+  $('lookup').innerHTML=t('lookingUp');$('saveWordBtn').disabled=true;
   let meaning='';
   if(/^[a-zA-Z'-]+$/.test(word)){
     try{
@@ -191,36 +255,37 @@ async function lookup(word,example){
       if(m)meaning=`(${m.partOfSpeech}) ${m.definitions[0].definition}`;
     }catch(e){}
   }
-  if(!meaning)meaning=await translate(word,LANG_CODE[$('srcLang').value],$('dstLang').value);
+  if(!meaning)meaning=await translate(word,fromLang||LANG_CODE[$('srcLang').value],toLang||$('dstLang').value);
   currentWord={word,meaning,example};
-  $('lookup').innerHTML=`<b>${word}</b><br>${meaning}<br><span style="color:var(--muted)">例句：${example}</span>`;
+  $('lookup').innerHTML=`<b>${word}</b><br>${meaning}<br><span style="color:var(--muted)">${t('example')}${example}</span>`;
   $('saveWordBtn').disabled=false;
 }
 $('saveWordBtn').onclick=()=>{
   if(!currentWord)return;
   if(!cards.some(c=>c.word===currentWord.word))cards.push({...currentWord,known:0});
-  saveCards();$('saveWordBtn').textContent='✓ 已收藏';setTimeout(()=>$('saveWordBtn').textContent='＋ 收藏为复习卡',1500);
+  saveCards();$('saveWordBtn').textContent=t('saved');setTimeout(()=>$('saveWordBtn').textContent=t('saveWord'),1500);
 };
 
 // Speech recognition
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,listening=false;
 $('micBtn').onclick=()=>{
-  if(!SR){$('status').textContent='当前浏览器不支持语音识别，请用 Chrome，或用演示模式/粘贴文本。';return;}
+  if(!SR){$('status').textContent=t('noSR');return;}
   if(listening){rec.stop();return;}
   rec=new SR();rec.lang=$('srcLang').value;rec.interimResults=true;rec.continuous=true;
   rec.onresult=e=>{
     let interim='';
-    for(const r of e.results){
-      if(r.isFinal)showSubtitle(r[0].transcript.trim());
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(r.isFinal){const txt=r[0].transcript.trim();if(txt)showSubtitle(txt);}
       else interim+=r[0].transcript;
     }
     $('interim').textContent=interim;
   };
-  rec.onend=()=>{listening=false;$('micBtn').classList.remove('listening');$('micBtn').textContent='🎙 开始说话';$('interim').textContent='';};
-  rec.onerror=e=>{$('status').textContent='识别出错：'+e.error;};
+  rec.onend=()=>{listening=false;$('micBtn').classList.remove('listening');$('micBtn').textContent=t('micStart');$('interim').textContent='';};
+  rec.onerror=e=>{$('status').textContent=t('recError')+e.error;};
   rec.start();listening=true;
-  $('micBtn').classList.add('listening');$('micBtn').textContent='⏹ 停止';$('status').textContent='正在听…';
+  $('micBtn').classList.add('listening');$('micBtn').textContent=t('micStop');$('status').textContent=t('listening');
 };
 
 const DEMO={
@@ -231,14 +296,15 @@ const DEMO={
 };
 let demoTimer=null;
 $('demoBtn').onclick=()=>{
-  if(demoTimer){clearInterval(demoTimer);demoTimer=null;$('demoBtn').textContent='▶ 演示模式';return;}
+  if(demoTimer){clearInterval(demoTimer);demoTimer=null;$('demoBtn').textContent=t('demoStart');return;}
   const lines=DEMO[$('srcLang').value];let i=0;
   showSubtitle(lines[i++%lines.length]);
-  $('demoBtn').textContent='⏹ 停止演示';
+  $('demoBtn').textContent=t('demoStop');
   demoTimer=setInterval(()=>showSubtitle(lines[i++%lines.length]),3500);
 };
 $('textBtn').onclick=()=>{const t=$('textInput').value.trim();if(t)showSubtitle(t);};
-$('clearBtn').onclick=()=>{history=[];$('history').innerHTML='<div class="empty">说过的话会留在这里</div>';};
+$('clearBtn').onclick=()=>{history=[];$('history').innerHTML='<div class="empty">'+t('historyEmpty')+'</div>';};
+applyUI();
 saveCards();
 </script>
 </body>
