@@ -6,6 +6,8 @@ AWS Amplify Your Ideas Hackathon entry · Category: **Daily Life Enhancement** (
 
 **▶ Try it live: https://subtitle-life.amplify.app/** · Demo video: https://youtu.be/u21bdC3OJ50
 
+![Subtitle Life preview](docs/preview.svg)
+
 No microphone handy? Open the live app and press **Demo mode** — it plays a few sample lines once and stops, or paste any sentence to see bilingual subtitles.
 
 ## What it does
@@ -16,6 +18,7 @@ No microphone handy? Open the live app and press **Demo mode** — it plays a fe
 - **Review flashcards** — save words with their example sentence; flip cards and mark "know / don't know" (persisted in `localStorage`).
 - **Demo mode + paste-text mode** — no microphone needed: judges can run the built-in demo lines or paste any sentence to generate subtitles.
 - **Subtitle history** — everything said stays in a scrollable history panel.
+- **Mobile-friendly** — on phones the word lookup opens as a bottom drawer (tap outside or ✕ to close), and long words wrap inside flashcards instead of overflowing.
 
 ## Run locally
 

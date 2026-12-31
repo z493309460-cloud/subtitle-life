@@ -35,6 +35,9 @@ button:hover{transform:translateY(-1px);border-color:var(--accent2)}
 .subtitle .dst{font-size:26px;color:var(--accent);font-weight:700;line-height:1.4;margin-top:8px;text-shadow:0 2px 12px #000}
 .word{cursor:pointer;border-radius:6px;padding:0 2px}
 .word:hover{background:rgba(255,209,102,.35)}
+.word:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+#lookupClose{display:none}
+#drawerOverlay{display:none}
 .hint{color:var(--muted);font-size:13px;margin-top:12px}
 textarea{width:100%;min-height:70px;resize:vertical;margin-top:14px}
 h2{font-size:18px;margin-bottom:14px}
@@ -44,10 +47,10 @@ h2 .badge{background:var(--accent2);color:#04202e;font-size:12px;border-radius:9
 .flash{perspective:800px;margin-top:6px}
 .flash-inner{position:relative;min-height:150px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
 .flash.flipped .flash-inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;background:#0f1530;border:1px solid #39468a;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;gap:8px}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:#0f1530;border:1px solid #39468a;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;gap:8px;overflow-y:auto;overflow-wrap:anywhere;word-break:break-word}
 .face.back{transform:rotateY(180deg)}
-.face .big{font-size:28px;font-weight:800}
-.face .small{color:var(--muted)}
+.face .big{font-size:clamp(20px,6vw,28px);font-weight:800;line-height:1.3;max-width:100%}
+.face .small{color:var(--muted);line-height:1.5;max-width:100%}
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .row button{flex:1}
 #history{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px}
@@ -56,6 +59,15 @@ h2 .badge{background:var(--accent2);color:#04202e;font-size:12px;border-radius:9
 .hist-item .d{color:var(--accent);font-size:14px;margin-top:2px}
 .hist-item .t{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);text-align:center;padding:24px 0}
+@media(max-width:900px){
+  #lookupCard{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-height:62vh;overflow-y:auto;transform:translateY(calc(100% + 24px));transition:transform .3s ease;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  #lookupCard.open{transform:translateY(0)}
+  #lookupClose{display:inline-block;float:right;padding:4px 12px}
+  #drawerOverlay{display:block;position:fixed;inset:0;background:rgba(3,5,12,.55);z-index:49;opacity:0;pointer-events:none;transition:opacity .3s}
+  #drawerOverlay.open{opacity:1;pointer-events:auto}
+  .subtitle .src{font-size:28px}.subtitle .dst{font-size:22px}
+  header,main{padding-left:16px;padding-right:16px}
+}
 footer{text-align:center;color:var(--muted);padding:0 20px 26px;font-size:13px}
 </style>
 </head>
@@ -100,7 +112,8 @@ footer{text-align:center;color:var(--muted);padding:0 20px 26px;font-size:13px}
   </section>
 
   <aside style="display:flex;flex-direction:column;gap:20px">
-    <section class="card">
+    <section class="card" id="lookupCard" aria-live="polite">
+      <button id="lookupClose" type="button" aria-label="Close">✕</button>
       <h2 id="lookupTitle">Tap a word</h2>
       <div id="lookup">Tap a word in the subtitles and its meaning shows here.</div>
       <div class="row"><button id="saveWordBtn" disabled>＋ Save as review card</button></div>
@@ -127,6 +140,7 @@ footer{text-align:center;color:var(--muted);padding:0 20px 26px;font-size:13px}
     </section>
   </aside>
 </main>
+<div id="drawerOverlay"></div>
 <footer id="footer">Subtitle Life · AWS Amplify Your Ideas Hackathon · Daily Life Enhancement · Running cost: $0 on the free tier</footer>
 
 <script>
@@ -221,8 +235,9 @@ function renderLine(el,text,fromLang,toLang,example){
   el.innerHTML='';
   tokenize(text,fromLang).forEach(tok=>{
     if(!tok.word){el.appendChild(document.createTextNode(tok.text));return;}
-    const s=document.createElement('span');s.className='word';s.textContent=tok.text;
-    s.onclick=()=>lookup(tok.text.replace(/[^\p{L}\p{N}'-]/gu,''),example,fromLang,toLang);
+    const s=document.createElement('span');s.className='word';s.textContent=tok.text;s.tabIndex=0;s.setAttribute('role','button');
+    const go=()=>lookup(tok.text.replace(/[^\p{L}\p{N}'-]/gu,''),example,fromLang,toLang);
+    s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
     el.appendChild(s);
   });
 }
@@ -244,8 +259,14 @@ async function showSubtitle(text){
   $('history').innerHTML=history.map(h=>`<div class="hist-item"><div class="s">${esc(h.src)}</div><div class="d">${esc(h.dst)}</div><div class="t">${esc(h.time)}</div></div>`).join('');
 }
 
+function openDrawer(){if(window.matchMedia('(max-width:900px)').matches){$('lookupCard').classList.add('open');$('drawerOverlay').classList.add('open');}}
+function closeDrawer(){$('lookupCard').classList.remove('open');$('drawerOverlay').classList.remove('open');}
+$('lookupClose').onclick=closeDrawer;
+$('drawerOverlay').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 async function lookup(word,example,fromLang,toLang){
   if(!word)return;
+  openDrawer();
   $('lookup').innerHTML=t('lookingUp');$('saveWordBtn').disabled=true;
   let meaning='';
   if(/^[a-zA-Z'-]+$/.test(word)){
@@ -307,7 +328,7 @@ $('demoBtn').onclick=()=>{
   },3500);
 };
 $('textBtn').onclick=()=>{const t=$('textInput').value.trim();if(t)showSubtitle(t);};
-$('clearBtn').onclick=()=>{history=[];hasSubtitle=false;$('subSrc').textContent=t('subSrcPh');$('subDst').textContent=t('subDstPh');$('interim').textContent='';$('history').innerHTML='<div class="empty">'+esc(t('historyEmpty'))+'</div>';};
+$('clearBtn').onclick=()=>{closeDrawer();history=[];hasSubtitle=false;$('subSrc').textContent=t('subSrcPh');$('subDst').textContent=t('subDstPh');$('interim').textContent='';$('history').innerHTML='<div class="empty">'+esc(t('historyEmpty'))+'</div>';};
 applyUI();
 saveCards();
 </script>
