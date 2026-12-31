@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#24306b"/><stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="520" fill="url(#bg)" rx="24"/>
+  <text x="60" y="90" font-family="Segoe UI, PingFang SC, sans-serif" font-size="52" font-weight="800" fill="#f2f4ff">Subtitle <tspan fill="#ffd166">Life</tspan></text>
+  <text x="60" y="132" font-family="Segoe UI, PingFang SC, sans-serif" font-size="24" fill="#9aa5c7">I learned to read from TV subtitles — now life itself gets subtitles.</text>
+  <rect x="60" y="180" width="700" height="260" rx="18" fill="#05070f" stroke="#2a3468"/>
+  <text x="410" y="300" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="42" font-weight="800" fill="#f2f4ff">早上好，今天一起学英语</text>
+  <text x="410" y="362" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="32" font-weight="700" fill="#ffd166">Good morning, let us learn together</text>
+  <text x="410" y="412" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" fill="#9aa5c7">Tap any word to look it up · 中 / EN / 日 / 韩</text>
+  <rect x="800" y="180" width="340" height="118" rx="18" fill="#151b33" stroke="#2a3468"/>
+  <text x="832" y="232" font-family="Segoe UI, sans-serif" font-size="26" font-weight="800" fill="#f2f4ff">morning</text>
+  <text x="832" y="268" font-family="PingFang SC, sans-serif" font-size="22" fill="#9aa5c7">早上 · Save as review card</text>
+  <rect x="800" y="322" width="340" height="118" rx="18" fill="#151b33" stroke="#2a3468"/>
+  <text x="832" y="374" font-family="Segoe UI, sans-serif" font-size="26" font-weight="800" fill="#4cc9f0">Review cards</text>
+  <text x="832" y="410" font-family="Segoe UI, sans-serif" font-size="22" fill="#9aa5c7">Flip · Know it · Don’t know</text>
+</svg>
